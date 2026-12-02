@@ -24,9 +24,11 @@ main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:fl
 .topnav a:hover{background:var(--ac-soft);color:var(--ac)}
 
 /* Judul halaman */
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 20px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}
+.kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
 .page-head h1{font-weight:800;font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
 .page-head p{margin:0;color:var(--mut2);max-width:720px;font-size:15px}
+.page-head .byline{margin-top:10px;font-size:13px;color:var(--mut)}
 .page-meta{flex:0 0 auto;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;white-space:nowrap}
 
 /* Kartu */
