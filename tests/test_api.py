@@ -17,6 +17,16 @@ def test_root():
     assert r.json()["status"] == "ok"
 
 
+def test_root_redirects_browsers_to_dashboard():
+    r = client.get("/", headers={"Accept": "text/html"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/dashboard"
+    # Mengikuti redirect-nya harus sampai ke dashboard.
+    r = client.get("/", headers={"Accept": "text/html"})
+    assert r.status_code == 200
+    assert "Forecast Pelanggan" in r.text
+
+
 def test_history_is_12_clean_months():
     r = client.get("/history")
     assert r.status_code == 200

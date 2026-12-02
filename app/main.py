@@ -4,7 +4,8 @@ Turns Syafaat's Kerja Praktik notebook (ARIMA vs Holt-Winters on
 Perumda Tirta Musi customer data, Jan-Dec 2024) into a FastAPI service.
 
 Endpoints:
-- GET  /               health + endpoint list
+- GET  /               dashboard untuk browser, JSON untuk client API
+- GET  /dashboard      web dashboard
 - GET  /history        the 12 clean months of data
 - GET  /stationarity   ADF test per target
 - GET  /evaluate       ARIMA vs Holt-Winters on the Nov-Dec 2024 holdout
@@ -17,8 +18,8 @@ from enum import Enum
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -65,7 +66,12 @@ class ForecastRequest(BaseModel):
 
 
 @app.get("/")
-def root():
+def root(request: Request):
+    # Browser yang membuka URL utama langsung diarahkan ke dashboard,
+    # supaya teman yang mengetik URL-nya tidak malah melihat JSON mentah.
+    # Client API (curl, Python, dsb.) tetap mendapat JSON seperti biasa.
+    if "text/html" in request.headers.get("accept", ""):
+        return RedirectResponse(url="/dashboard", status_code=303)
     return {
         "service": "Tirta Musi Forecast API",
         "status": "ok",
