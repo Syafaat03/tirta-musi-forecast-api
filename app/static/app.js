@@ -103,15 +103,22 @@ async function loadEval() {
 }
 
 // --- Coba data sendiri ---
+function showCustomResult(res, sourceText) {
+  document.getElementById("custom-source").textContent = sourceText;
+  document.getElementById("custom-result").innerHTML =
+    res.forecast.map((v, i) => `<li>Bulan ke-${i + 1}: ${fmt.format(v)}</li>`).join("");
+}
+
 async function runCustom() {
   const errEl = document.getElementById("custom-error");
   const list = document.getElementById("custom-result");
   errEl.textContent = "";
   list.innerHTML = "";
+  document.getElementById("custom-source").textContent = "";
   const raw = document.getElementById("custom-values").value.trim();
   const values = raw.split(/[,;\s]+/).filter(Boolean).map(Number);
   if (values.length < 6 || values.some((v) => !Number.isFinite(v))) {
-    errEl.textContent = "Masukkan minimal 6 angka yang valid, pisahkan dengan koma.";
+    errEl.textContent = "Masukkan minimal 6 angka yang valid — pisahkan dengan koma, spasi, atau baris baru.";
     return;
   }
   try {
@@ -125,7 +132,37 @@ async function runCustom() {
         values,
       }),
     });
-    list.innerHTML = res.forecast.map((v, i) => `<li>Bulan ke-${i + 1}: ${fmt.format(v)}</li>`).join("");
+    showCustomResult(res, `Dari ${values.length} angka yang ditempel (model: ${res.model_used === "arima" ? "ARIMA" : "Holt-Winters"}).`);
+  } catch (err) {
+    errEl.textContent = `Gagal menghitung: ${err.message}`;
+  }
+}
+
+async function runUpload() {
+  const errEl = document.getElementById("custom-error");
+  const list = document.getElementById("custom-result");
+  errEl.textContent = "";
+  list.innerHTML = "";
+  document.getElementById("custom-source").textContent = "";
+  const input = document.getElementById("custom-file");
+  if (!input.files.length) {
+    errEl.textContent = "Pilih dulu file CSV atau Excel-nya.";
+    return;
+  }
+  const form = new FormData();
+  form.append("file", input.files[0]);
+  form.append("target", "customer_count");
+  form.append("model", document.getElementById("custom-model").value);
+  form.append("months", "3");
+  try {
+    const res = await fetch("/forecast/upload", { method: "POST", body: form }).then(async (r) => {
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(body.detail || `HTTP ${r.status}`);
+      }
+      return r.json();
+    });
+    showCustomResult(res, `Dari file ${res.filename}, kolom "${res.column_used}" (${res.n_input_points} angka, model: ${res.model_used === "arima" ? "ARIMA" : "Holt-Winters"}).`);
   } catch (err) {
     errEl.textContent = `Gagal menghitung: ${err.message}`;
   }
@@ -151,6 +188,10 @@ document.getElementById("months").addEventListener("change", (e) => {
   loadChart();
 });
 document.getElementById("custom-run").addEventListener("click", runCustom);
+document.getElementById("custom-upload").addEventListener("click", runUpload);
+document.getElementById("custom-example").addEventListener("click", () => {
+  document.getElementById("custom-values").value = [31713, 31722, 31766, 31763, 31771, 31780, 31754, 31789, 31804, 31824, 31838, 31851].join("\n");
+});
 
 loadSummary();
 loadEval();

@@ -97,6 +97,45 @@ def test_forecast_validation():
     assert r.status_code == 422
 
 
+def test_forecast_upload_csv():
+    csv = "bulan,Jumlah Pelanggan Buku Rekening\nJanuari,31713\nFebruari,31722\nMaret,31766\nApril,31763\nMei,31771\nJuni,31780\nJuli,31754\nAgustus,31789\nSeptember,31804\nOktober,31824\nNovember,31838\nDesember,31851\n"
+    r = client.post(
+        "/forecast/upload",
+        files={"file": ("data.csv", csv, "text/csv")},
+        data={"target": "customer_count", "model": "arima", "months": 2},
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["source"] == "uploaded file"
+    assert data["column_used"] == "Jumlah Pelanggan Buku Rekening"
+    assert data["n_input_points"] == 12
+    assert len(data["forecast"]) == 2
+
+
+def test_forecast_upload_xlsx_and_errors():
+    import io
+    import pandas as pd
+
+    buf = io.BytesIO()
+    pd.DataFrame({"nilai": [10, 12, 11, 13, 12, 14, 13, 15, 14, 16]}).to_excel(buf, index=False)
+    r = client.post(
+        "/forecast/upload",
+        files={"file": ("data.xlsx", buf.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={"months": 3},
+    )
+    assert r.status_code == 200
+    assert r.json()["column_used"] == "nilai"
+    assert len(r.json()["forecast"]) == 3
+
+    r = client.post("/forecast/upload", files={"file": ("data.txt", "hello", "text/plain")})
+    assert r.status_code == 422
+    r = client.post(
+        "/forecast/upload",
+        files={"file": ("data.csv", "nilai\n1\n2\n3\n", "text/csv")},
+    )
+    assert r.status_code == 422
+
+
 def test_dashboard_and_static():
     r = client.get("/dashboard")
     assert r.status_code == 200

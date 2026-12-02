@@ -47,7 +47,9 @@ Satu paket dengan API-nya — buka `/dashboard` di server yang sama:
   (pelanggan / pasang kembali / sambungan baru), model (Best / ARIMA /
   Holt-Winters), dan horizon (3 / 6 / 12 bulan), plus tabel forecast
 - Tabel perbandingan model (MAE/RMSE, model terbaik per target)
-- "Coba data sendiri": tempel deret angka, dapat forecast 3 bulan
+- "Coba data sendiri": upload file CSV/Excel (kolom angka pertama dipakai,
+  atau kolom target kalau namanya cocok), atau tempel kolom dari Excel —
+  satu angka per baris, tidak perlu koma. Ada tombol "Isi contoh".
 - Penjelasan cara kerja + disclaimer di footer
 
 File: `app/static/index.html`, `app/static/app.js`, `app/static/style.css`
@@ -127,7 +129,23 @@ docker build -t tirta-musi-forecast-api .
 docker run -p 8000:8000 tirta-musi-forecast-api
 ```
 
+### Deploy ke web (gratis)
 
+Kontainer saja belum bikin API-nya bisa diakses dari internet —
+kontainer itu perlu di-host di server. Yang paling gampang:
+
+1. Buat repo GitHub `tirta-musi-forecast-api`, push kode ini.
+2. Di [Render](https://render.com), New → Web Service → pilih repo itu.
+   Render membaca `render.yaml` dan `Dockerfile` di repo ini, lalu
+   deploy otomatis. URL-nya jadi seperti
+   `https://tirta-musi-forecast-api.onrender.com` (+ `/docs`).
+3. Alternatif: Railway atau Fly.io, caranya mirip — hubungkan repo,
+   deploy dari Dockerfile.
+
+Catatan free tier Render: kalau 15 menit tidak ada yang akses,
+server tidur, request pertama jadi lambat (~30–60 detik) baru bangun.
+Itu normal di free tier. GitHub Pages tidak bisa dipakai untuk ini —
+Pages cuma hosting statis (HTML/CSS/JS), tidak bisa menjalankan Python/FastAPI.
 
 ## Files
 

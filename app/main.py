@@ -16,9 +16,11 @@ Run: uvicorn app.main:app --reload, then open /docs.
 """
 from enum import Enum
 
+import io
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+import pandas as pd
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -144,3 +146,60 @@ def forecast_post(req: ForecastRequest):
         return {"target": req.target.value, "source": "custom series", **result}
     result = forecasting.forecast_builtin(req.target.value, req.model.value, req.months)
     return {"source": "built-in Tirta Musi data", **result}
+
+
+# Kolom yang dikenali di file upload, per target (nama Inggris, nama di
+# notebook, dan nama header asli KONSUMEN.xlsx).
+UPLOAD_COLUMNS = {
+    "customer_count": ["customer_count", "Customer_Count", "Jumlah Pelanggan Buku Rekening"],
+    "reconnect": ["reconnect", "Reconnect", "Pemasangan Kembali Permanen"],
+    "new_connections": ["new_connections", "New_Connections", "Sambungan Baru (usul terbit rekening)"],
+}
+
+
+@app.post("/forecast/upload")
+async def forecast_upload(
+    file: UploadFile = File(...),
+    target: Target = Form(default=Target.customer_count),
+    model: Model = Form(default=Model.best),
+    months: int = Form(default=3, ge=1, le=12),
+):
+    """Forecast dari file CSV/XLSX yang di-upload.
+
+    Kolom yang dipakai: kolom target kalau namanya cocok (lihat
+    UPLOAD_COLUMNS), kalau tidak ada, kolom angka pertama di file.
+    """
+    name = (file.filename or "").lower()
+    raw = await file.read()
+    try:
+        if name.endswith(".csv"):
+            df = pd.read_csv(io.BytesIO(raw))
+        elif name.endswith((".xlsx", ".xls")):
+            df = pd.read_excel(io.BytesIO(raw))
+        else:
+            raise HTTPException(status_code=422, detail="File harus .csv atau .xlsx")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=422, detail="File tidak bisa dibaca sebagai CSV/Excel")
+
+    column = next((c for c in UPLOAD_COLUMNS[target.value] if c in df.columns), None)
+    if column is None:
+        numeric = df.select_dtypes(include="number").columns
+        if len(numeric) == 0:
+            raise HTTPException(status_code=422, detail="Tidak ada kolom angka di file")
+        column = numeric[0]
+    values = pd.to_numeric(df[column], errors="coerce").dropna().tolist()
+    if len(values) < 6:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Kolom '{column}' hanya punya {len(values)} angka — butuh minimal 6",
+        )
+    result = forecasting.forecast_custom(values, model.value, months)
+    return {
+        "target": target.value,
+        "source": "uploaded file",
+        "filename": file.filename,
+        "column_used": str(column),
+        **result,
+    }
