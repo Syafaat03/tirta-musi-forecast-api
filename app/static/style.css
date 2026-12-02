@@ -28,8 +28,12 @@ main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:fl
    teks tetap terbaca. */
 .landing{position:relative;overflow:hidden;min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background:#0c2d48;color:#fff}
 .slides{position:absolute;inset:0}
-.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .slide.active{opacity:1}
+/* Foto tampil utuh (tidak terpotong): lapisan belakang adalah foto yang sama
+   dibuat blur + gelap, foto aslinya di tengah dengan object-fit contain. */
+.slide::before{content:"";position:absolute;inset:-24px;background-image:var(--bg);background-size:cover;background-position:center;filter:blur(28px) brightness(.55);transform:scale(1.05)}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .landing::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,45,72,.82),rgba(12,45,72,.62) 55%,rgba(12,45,72,.82))}
 .landing-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
 .landing .kicker{color:#7dd3fc}
