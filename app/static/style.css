@@ -23,6 +23,17 @@ main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:fl
 .topnav a{color:var(--mut2);text-decoration:none;font-size:14px;font-weight:600;padding:7px 12px;border-radius:8px}
 .topnav a:hover{background:var(--ac-soft);color:var(--ac)}
 
+/* Landing: tampilan awal, dashboard baru muncul setelah tombol ditekan */
+.landing{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background-image:radial-gradient(ellipse 80% 65% at 50% 42%,#dbeafe 0%,rgba(219,234,254,0) 70%)}
+.landing h1{font-weight:800;font-size:36px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+.landing h1 .brand-name{color:var(--ac)}
+.landing p{margin:0;color:var(--mut2);max-width:680px;font-size:15px}
+.landing .byline{margin-top:14px;font-size:13px;color:var(--mut)}
+.landing-cta{justify-content:center;margin-top:24px}
+button.big{padding:14px 24px;font-size:16px}
+.landing-meta{margin-top:18px !important;font-size:12.5px !important;color:var(--mut) !important}
+#dashboard[hidden]{display:none}
+
 /* Judul halaman */
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}
 .kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:8px}

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Forecast — Tirta Musi</title>
+<title>TirtaForecast — Dashboard Forecast Perumda Tirta Musi</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#"><span class="brand-logo">TM</span><span class="brand-text"><b>Tirta Musi</b><small>Forecast Pelanggan</small></span></a>
+    <a class="brand" href="#" id="brand-home"><span class="brand-logo">TF</span><span class="brand-text"><b>TirtaForecast</b><small>Perumda Tirta Musi</small></span></a>
     <nav class="topnav">
       <a href="#ringkasan">Ringkasan</a>
       <a href="#grafik">Grafik</a>
@@ -21,15 +21,25 @@
 </header>
 
 <main>
+  <section class="landing" id="landing">
+    <span class="kicker">Kerja Praktik &middot; Perumda Tirta Musi</span>
+    <h1>Selamat datang di <span class="brand-name">TirtaForecast</span></h1>
+    <p>Web ini adalah wajah dari Kerja Praktik saya di Perumda Tirta Musi — dashboard
+      peramalan yang mengubah 12 bulan data pelanggan menjadi prediksi yang bisa dipakai
+      untuk merencanakan layanan. Di sini, ARIMA dan Holt-Winters diadu untuk meramal
+      jumlah pelanggan, pemasangan kembali permanen, dan sambungan baru di Unit
+      Pelayanan Rambutan.</p>
+    <p class="byline">Syafaat Muhammad Bahril Huda &middot; Sistem Komputer, Universitas Sriwijaya &middot; Des 2024 – Jan 2025</p>
+    <div class="btn-row landing-cta">
+      <button class="primary big" id="enter-dashboard">Lihat Dashboard &rarr;</button>
+    </div>
+    <p class="landing-meta">ARIMA vs Holt-Winters &middot; Data Jan–Des 2024 &middot; Unit Rambutan</p>
+  </section>
+
+  <div id="dashboard" hidden>
   <div class="page-head">
     <div>
-      <span class="kicker">Kerja Praktik &middot; Perumda Tirta Musi</span>
       <h1>Forecast Pelanggan</h1>
-      <p>Web ini adalah wajah dari Kerja Praktik saya di Perumda Tirta Musi — dashboard
-        peramalan yang mengubah 12 bulan data pelanggan menjadi prediksi yang bisa dipakai
-        untuk merencanakan layanan. Di sini, ARIMA dan Holt-Winters diadu untuk meramal
-        jumlah pelanggan, pemasangan kembali permanen, dan sambungan baru di Unit
-        Pelayanan Rambutan.</p>
       <p class="byline">Syafaat Muhammad Bahril Huda &middot; Sistem Komputer, Universitas Sriwijaya &middot; Des 2024 – Jan 2025</p>
     </div>
     <span class="page-meta">12 bulan data &middot; Unit Rambutan</span>
@@ -122,6 +132,7 @@
       produk resmi Perumda Tirta Musi. API: <a href="/docs">/docs</a> ·
       <a href="/evaluate">/evaluate</a> · <a href="/history">/history</a></p>
   </footer>
+  </div>
 </main>
 <script src="/static/app.js"></script>
 </body>

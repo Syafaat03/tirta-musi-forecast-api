@@ -217,6 +217,38 @@ document.getElementById("custom-example").addEventListener("click", () => {
   document.getElementById("custom-values").value = [31713, 31722, 31766, 31763, 31771, 31780, 31754, 31789, 31804, 31824, 31838, 31851].join("\n");
 });
 
-loadSummary();
-loadEval();
-loadChart();
+// Landing: dashboard (ringkasan, grafik, dst.) baru dimuat & ditampilkan
+// setelah pengguna menekan tombol / menu. Grafik harus digambar saat
+// kanvasnya sudah terlihat, jadi pemuatan data ditunda sampai di sini.
+let dashboardLoaded = false;
+function showDashboard(anchorId) {
+  document.getElementById("landing").hidden = true;
+  document.getElementById("dashboard").hidden = false;
+  if (!dashboardLoaded) {
+    dashboardLoaded = true;
+    loadSummary();
+    loadEval();
+    loadChart();
+  }
+  if (anchorId) {
+    document.getElementById(anchorId).scrollIntoView({ behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: 0 });
+  }
+}
+function showLanding() {
+  document.getElementById("dashboard").hidden = true;
+  document.getElementById("landing").hidden = false;
+  window.scrollTo({ top: 0 });
+}
+document.getElementById("enter-dashboard").addEventListener("click", () => showDashboard());
+document.getElementById("brand-home").addEventListener("click", (e) => {
+  e.preventDefault();
+  showLanding();
+});
+document.querySelectorAll(".topnav a").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    showDashboard(a.getAttribute("href").slice(1));
+  })
+);
