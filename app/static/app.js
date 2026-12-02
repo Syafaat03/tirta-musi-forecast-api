@@ -217,14 +217,6 @@ document.getElementById("custom-example").addEventListener("click", () => {
   document.getElementById("custom-values").value = [31713, 31722, 31766, 31763, 31771, 31780, 31754, 31789, 31804, 31824, 31838, 31851].join("\n");
 });
 
-// Sidebar: tandai menu yang diklik sebagai aktif.
-document.querySelectorAll(".side-item").forEach((item) => {
-  item.addEventListener("click", () => {
-    document.querySelectorAll(".side-item").forEach((i) => i.classList.remove("active"));
-    item.classList.add("active");
-  });
-});
-
 loadSummary();
 loadEval();
 loadChart();
