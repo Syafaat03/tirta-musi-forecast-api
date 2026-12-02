@@ -26,7 +26,7 @@ main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:fl
 /* Landing: tampilan awal, dashboard baru muncul setelah tombol ditekan.
    Background slideshow foto dokumentasi KP, dengan lapisan gelap supaya
    teks tetap terbaca. */
-.landing{position:relative;overflow:hidden;min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background:#0c2d48;color:#fff}
+.landing{position:relative;overflow:hidden;width:100%;min-height:calc(100vh - 61px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background:#0c2d48;color:#fff}
 .slides{position:absolute;inset:0}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
 .slide.active{opacity:1}
