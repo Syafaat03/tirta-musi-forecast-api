@@ -217,6 +217,17 @@ document.getElementById("custom-example").addEventListener("click", () => {
   document.getElementById("custom-values").value = [31713, 31722, 31766, 31763, 31771, 31780, 31754, 31789, 31804, 31824, 31838, 31851].join("\n");
 });
 
+// Slideshow foto dokumentasi KP di background landing: ganti tiap 6 detik.
+const slides = document.querySelectorAll(".slide");
+if (slides.length > 1) {
+  let current = 0;
+  setInterval(() => {
+    slides[current].classList.remove("active");
+    current = (current + 1) % slides.length;
+    slides[current].classList.add("active");
+  }, 6000);
+}
+
 // Landing: dashboard (ringkasan, grafik, dst.) baru dimuat & ditampilkan
 // setelah pengguna menekan tombol / menu. Grafik harus digambar saat
 // kanvasnya sudah terlihat, jadi pemuatan data ditunda sampai di sini.
