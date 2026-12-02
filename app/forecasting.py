@@ -71,6 +71,31 @@ def _fit(series: pd.Series, model: str):
     return ExponentialSmoothing(series, trend="add", seasonal=None).fit()
 
 
+# Cache hasil fit di data lengkap (12 bulan), supaya tiap request /forecast
+# tidak melatih ulang. Di server gratis Render (CPU kecil), sekali latih
+# 6 model + evaluasi bisa makan ~15 detik — dashboard jadi "memuat data"
+# terus. Setelah warmup, /forecast tinggal mengambil dari cache.
+_FULL_FORECASTS: dict[tuple[str, str], list[float]] = {}
+_WARMED_UP = False
+
+
+def warmup() -> None:
+    """Latih semua model di data lengkap sekali, simpan forecast 12 bulan.
+
+    Dijalankan sekali saat server start (di background thread); kalau
+    ada request yang datang sebelum warmup selesai, forecast_builtin
+    tetap melatih sendiri (fallback) jadi tidak ada yang gagal.
+    """
+    global _WARMED_UP
+    evaluate()  # mengisi cache evaluasi juga
+    df = load_history()
+    for target in TARGETS:
+        for model in MODELS:
+            fitted = _fit(df[target], model)
+            _FULL_FORECASTS[(target, model)] = [float(v) for v in fitted.forecast(steps=12)]
+    _WARMED_UP = True
+
+
 def _score(actual: pd.Series, predicted) -> dict[str, float]:
     predicted = np.asarray(predicted, dtype=float)
     return {
@@ -113,8 +138,12 @@ def forecast_builtin(target: str, model: str, months: int) -> dict:
     if model == "best":
         model = best_model(target)
     df = load_history()
-    fitted = _fit(df[target], model)
-    values = fitted.forecast(steps=months)
+    cached = _FULL_FORECASTS.get((target, model))
+    if cached is not None:
+        values = cached[:months]
+    else:
+        fitted = _fit(df[target], model)
+        values = [float(v) for v in fitted.forecast(steps=months)]
     last = df.index[-1]
     dates = pd.date_range(start=last + pd.offsets.MonthBegin(1), periods=months, freq="ME")
     return {

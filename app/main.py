@@ -17,6 +17,8 @@ Run: uvicorn app.main:app --reload, then open /docs.
 from enum import Enum
 
 import io
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pandas as pd
@@ -29,6 +31,14 @@ from app import forecasting
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Panaskan cache model di background: server langsung bisa melayani
+    # request sementara model dilatih sekali di awal.
+    threading.Thread(target=forecasting.warmup, daemon=True).start()
+    yield
+
+
 app = FastAPI(
     title="Tirta Musi Forecast API",
     description=(
@@ -39,6 +49,7 @@ app = FastAPI(
         "12 monthly points are too few for a seasonal component."
     ),
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

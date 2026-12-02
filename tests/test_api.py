@@ -6,6 +6,8 @@ train Jan-Oct 2024, test Nov-Dec 2024.
 """
 from fastapi.testclient import TestClient
 
+import pytest
+
 from app.main import app
 
 client = TestClient(app)
@@ -134,6 +136,15 @@ def test_forecast_upload_xlsx_and_errors():
         files={"file": ("data.csv", "nilai\n1\n2\n3\n", "text/csv")},
     )
     assert r.status_code == 422
+
+
+def test_warmup_caches_forecasts():
+    from app import forecasting
+
+    forecasting.warmup()
+    assert forecasting._WARMED_UP is True
+    assert len(forecasting._FULL_FORECASTS[("customer_count", "arima")]) == 12
+    assert forecasting._FULL_FORECASTS[("customer_count", "arima")][0] == pytest.approx(31861.92, abs=0.01)
 
 
 def test_dashboard_and_static():
