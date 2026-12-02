@@ -1,0 +1,79 @@
+/* Dashboard Tirta Musi — minimal, bersih, tanpa hiasan berlebih. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f0f2f5;
+  color: #1c1c1e;
+  line-height: 1.5;
+}
+
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+
+header { margin-bottom: 20px; }
+header h1 { margin: 0; font-size: 26px; }
+header p { margin: 4px 0 0; color: #555; }
+header .disclaimer { font-size: 13px; color: #777; margin-top: 8px; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e5e8;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.card h2 { margin: 0 0 12px; font-size: 17px; }
+
+/* Kartu ringkasan */
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.summary .item { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 14px 16px; }
+.summary .label { font-size: 13px; color: #666; }
+.summary .value { font-size: 26px; font-weight: 700; margin: 2px 0; }
+.summary .next { font-size: 13px; color: #0e7a4d; }
+.summary .date { font-size: 12px; color: #888; }
+
+/* Kontrol */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.controls .group { display: flex; gap: 6px; }
+.controls .spacer { flex: 1; }
+button, select {
+  font: inherit; font-size: 14px;
+  padding: 7px 12px; border-radius: 8px;
+  border: 1px solid #d0d3d8; background: #fff; cursor: pointer;
+}
+button.active { background: #0e7a4d; border-color: #0e7a4d; color: #fff; }
+button.primary { background: #0e7a4d; border-color: #0e7a4d; color: #fff; }
+select { background: #f9fafb; }
+
+/* Grafik + tabel */
+.chart-wrap { position: relative; height: 320px; }
+.loading, .error { color: #666; font-size: 14px; padding: 12px 0; }
+.error { color: #b3261e; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
+th { color: #666; font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  background: #dcf2e5; color: #0e7a4d; border-radius: 999px; padding: 2px 8px;
+}
+
+/* Form data sendiri */
+textarea {
+  width: 100%; font: inherit; font-size: 14px;
+  border: 1px solid #d0d3d8; border-radius: 8px; padding: 10px;
+  background: #f9fafb; resize: vertical; min-height: 64px;
+}
+.hint { font-size: 13px; color: #666; margin: 6px 0 10px; }
+.result-list { margin: 10px 0 0; padding-left: 20px; }
+.result-list li { font-variant-numeric: tabular-nums; }
+
+footer { font-size: 13px; color: #777; margin-top: 8px; }
+footer a { color: #0e7a4d; }
+footer ol { margin: 6px 0; padding-left: 20px; }
+
+@media (max-width: 640px) {
+  .summary { grid-template-columns: 1fr; }
+  .chart-wrap { height: 260px; }
+}

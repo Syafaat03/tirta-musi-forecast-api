@@ -1,0 +1,157 @@
+// Dashboard Tirta Musi — memanggil API yang sudah jadi, lalu menggambar grafik.
+const fmt = new Intl.NumberFormat("id-ID");
+const fmtMonth = (iso) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+
+const TARGET_LABELS = {
+  customer_count: "Jumlah Pelanggan",
+  reconnect: "Pemasangan Kembali",
+  new_connections: "Sambungan Baru",
+};
+
+const state = { target: "customer_count", model: "best", months: 6 };
+let chart = null;
+let historyCache = null;
+
+async function getJSON(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`HTTP ${res.status} dari ${url}`);
+  return res.json();
+}
+
+function setActive(containerId, attr, value) {
+  document.querySelectorAll(`#${containerId} button`).forEach((b) =>
+    b.classList.toggle("active", b.dataset[attr] === value)
+  );
+}
+
+// --- Kartu ringkasan: angka Des 2024 + forecast 1 bulan (model best) ---
+async function loadSummary() {
+  const hist = await getJSON("/history");
+  const last = hist.months[hist.months.length - 1];
+  for (const target of Object.keys(TARGET_LABELS)) {
+    document.getElementById(`sum-${target}`).textContent = fmt.format(last[target]);
+    try {
+      const fc = await getJSON(`/forecast?target=${target}&model=best&months=1`);
+      const v = fc.forecast[0];
+      document.getElementById(`next-${target}`).textContent =
+        `Jan 2025 (prediksi): ${fmt.format(v.value)} · ${fc.model_used === "arima" ? "ARIMA" : "Holt-Winters"}`;
+    } catch {
+      document.getElementById(`next-${target}`).textContent = "Prediksi tidak tersedia";
+    }
+  }
+}
+
+// --- Grafik + tabel forecast ---
+async function loadChart() {
+  const status = document.getElementById("chart-status");
+  status.textContent = "Memuat data…";
+  status.className = "loading";
+  try {
+    if (!historyCache) historyCache = await getJSON("/history");
+    const fc = await getJSON(
+      `/forecast?target=${state.target}&model=${state.model}&months=${state.months}`
+    );
+    const hist = historyCache.months;
+    const labels = [...hist.map((m) => fmtMonth(m.date)), ...fc.forecast.map((f) => fmtMonth(f.date))];
+    const histValues = hist.map((m) => m[state.target]);
+    const fcValues = [
+      ...new Array(hist.length - 1).fill(null),
+      histValues[histValues.length - 1],
+      ...fc.forecast.map((f) => f.value),
+    ];
+    const tbody = document.querySelector("#forecast-table tbody");
+    tbody.innerHTML = fc.forecast
+      .map((f) => `<tr><td>${fmtMonth(f.date)}</td><td class="num">${fmt.format(f.value)}</td><td>${fc.model_used === "arima" ? "ARIMA" : "Holt-Winters"}</td></tr>`)
+      .join("");
+    status.textContent = `Model dipakai: ${fc.model_used === "arima" ? "ARIMA" : "Holt-Winters"} (pilihan: ${state.model}) · Data terakhir ${hist[hist.length - 1].date}`;
+    if (typeof Chart === "undefined") {
+      status.textContent += " · Grafik butuh internet (Chart.js CDN tidak termuat), tabel di atas tetap bisa dipakai.";
+      return;
+    }
+    const data = {
+      labels,
+      datasets: [
+        { label: "Aktual", data: [...histValues, ...new Array(fc.forecast.length).fill(null)], borderColor: "#0e7a4d", backgroundColor: "#0e7a4d", tension: 0.2, pointRadius: 3 },
+        { label: "Forecast", data: fcValues, borderColor: "#d97706", backgroundColor: "#d97706", borderDash: [6, 4], tension: 0.2, pointRadius: 3 },
+      ],
+    };
+    if (chart) { chart.data = data; chart.update(); }
+    else {
+      chart = new Chart(document.getElementById("chart"), {
+        type: "line",
+        data,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } },
+      });
+    }
+  } catch (err) {
+    status.textContent = `Gagal memuat data: ${err.message}`;
+    status.className = "error";
+  }
+}
+
+// --- Tabel evaluasi ---
+async function loadEval() {
+  const data = await getJSON("/evaluate");
+  const tbody = document.querySelector("#eval-table tbody");
+  tbody.innerHTML = Object.entries(data.results)
+    .map(([target, r]) => {
+      const best = r.best_model === "arima" ? "ARIMA" : "Holt-Winters";
+      return `<tr><td>${TARGET_LABELS[target]}</td><td class="num">${r.arima.mae}</td><td class="num">${r.holt_winters.mae}</td><td><span class="badge">${best}</span></td></tr>`;
+    })
+    .join("");
+}
+
+// --- Coba data sendiri ---
+async function runCustom() {
+  const errEl = document.getElementById("custom-error");
+  const list = document.getElementById("custom-result");
+  errEl.textContent = "";
+  list.innerHTML = "";
+  const raw = document.getElementById("custom-values").value.trim();
+  const values = raw.split(/[,;\s]+/).filter(Boolean).map(Number);
+  if (values.length < 6 || values.some((v) => !Number.isFinite(v))) {
+    errEl.textContent = "Masukkan minimal 6 angka yang valid, pisahkan dengan koma.";
+    return;
+  }
+  try {
+    const res = await getJSON("/forecast", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target: "customer_count",
+        model: document.getElementById("custom-model").value,
+        months: 3,
+        values,
+      }),
+    });
+    list.innerHTML = res.forecast.map((v, i) => `<li>Bulan ke-${i + 1}: ${fmt.format(v)}</li>`).join("");
+  } catch (err) {
+    errEl.textContent = `Gagal menghitung: ${err.message}`;
+  }
+}
+
+// --- Wiring ---
+document.querySelectorAll("#target-buttons button").forEach((b) =>
+  b.addEventListener("click", () => {
+    state.target = b.dataset.target;
+    setActive("target-buttons", "target", state.target);
+    loadChart();
+  })
+);
+document.querySelectorAll("#model-buttons button").forEach((b) =>
+  b.addEventListener("click", () => {
+    state.model = b.dataset.model;
+    setActive("model-buttons", "model", state.model);
+    loadChart();
+  })
+);
+document.getElementById("months").addEventListener("change", (e) => {
+  state.months = Number(e.target.value);
+  loadChart();
+});
+document.getElementById("custom-run").addEventListener("click", runCustom);
+
+loadSummary();
+loadEval();
+loadChart();

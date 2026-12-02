@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Forecast — Tirta Musi</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Forecast Pelanggan — Perumda Tirta Musi</h1>
+    <p>Peramalan jumlah pelanggan, pemasangan kembali permanen, dan sambungan baru.
+       Unit Pelayanan Rambutan, data Jan–Des 2024.</p>
+    <p class="disclaimer">Dashboard portofolio pribadi, bukan produk resmi Perumda Tirta Musi.
+       Data agregat bulanan, tanpa data pribadi pelanggan.</p>
+  </header>
+
+  <section class="summary" id="summary">
+    <div class="item"><div class="label">Jumlah Pelanggan</div><div class="value" id="sum-customer_count">…</div><div class="next" id="next-customer_count"></div><div class="date">Des 2024</div></div>
+    <div class="item"><div class="label">Pemasangan Kembali</div><div class="value" id="sum-reconnect">…</div><div class="next" id="next-reconnect"></div><div class="date">Des 2024</div></div>
+    <div class="item"><div class="label">Sambungan Baru</div><div class="value" id="sum-new_connections">…</div><div class="next" id="next-new_connections"></div><div class="date">Des 2024</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Grafik &amp; Forecast</h2>
+    <div class="controls">
+      <div class="group" id="target-buttons">
+        <button data-target="customer_count" class="active">Pelanggan</button>
+        <button data-target="reconnect">Pasang Kembali</button>
+        <button data-target="new_connections">Sambungan Baru</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="group" id="model-buttons">
+        <button data-model="best" class="active">Best</button>
+        <button data-model="arima">ARIMA</button>
+        <button data-model="holt_winters">Holt-Winters</button>
+      </div>
+      <select id="months" aria-label="Jumlah bulan forecast">
+        <option value="3">3 bulan</option>
+        <option value="6" selected>6 bulan</option>
+        <option value="12">12 bulan</option>
+      </select>
+    </div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    <p class="loading" id="chart-status">Memuat data…</p>
+    <table id="forecast-table">
+      <thead><tr><th>Bulan</th><th class="num">Forecast</th><th>Model</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Model mana yang paling akurat?</h2>
+    <p class="hint">Dilatih Jan–Okt 2024, diuji di Nov–Des 2024. MAE = rata-rata selisih
+      prediksi vs aktual (makin kecil makin bagus). Model terbaik = MAE terkecil.</p>
+    <table id="eval-table">
+      <thead><tr><th>Target</th><th class="num">ARIMA MAE</th><th class="num">Holt-Winters MAE</th><th>Terbaik</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Coba data sendiri</h2>
+    <p class="hint">Tempel deret angka bulanan (minimal 6 angka, pisahkan dengan koma).
+      Contoh: 100, 110, 105, 120, 130, 125</p>
+    <textarea id="custom-values" placeholder="100, 110, 105, 120, 130, 125"></textarea>
+    <p>
+      <select id="custom-model" aria-label="Model untuk data sendiri">
+        <option value="best">Best (ARIMA)</option>
+        <option value="arima">ARIMA</option>
+        <option value="holt_winters">Holt-Winters</option>
+      </select>
+      <button class="primary" id="custom-run">Hitung forecast 3 bulan</button>
+    </p>
+    <p class="error" id="custom-error"></p>
+    <ol class="result-list" id="custom-result"></ol>
+  </section>
+
+  <footer>
+    <strong>Cara kerja (singkat):</strong>
+    <ol>
+      <li>Data 12 bulan dibersihkan (baris TOTAL di Excel dibuang — lihat README).</li>
+      <li>Uji stasioneritas ADF, lalu latih ARIMA(1,1,1) dan Holt-Winters.</li>
+      <li>Keduanya diuji di 2 bulan terakhir; yang error-nya paling kecil menang.</li>
+      <li>Model terbaik meramal bulan-bulan berikutnya.</li>
+    </ol>
+    <p>Data: KONSUMEN.xlsx, Perumda Tirta Musi. Batas: hanya 12 bulan, jadi
+      forecast makin jauh makin tidak pasti, dan faktor luar (perumahan baru,
+      kebijakan, promo) tidak ikut dihitung. API: <a href="/docs">/docs</a> ·
+      <a href="/evaluate">/evaluate</a> · <a href="/history">/history</a></p>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

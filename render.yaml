@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: tirta-musi-forecast-api
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /
