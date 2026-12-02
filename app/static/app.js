@@ -103,6 +103,22 @@ async function loadEval() {
 }
 
 // --- Coba data sendiri ---
+// Selama request jalan, tombol dimatikan + tulisannya diganti "Menghitung…"
+// supaya jelas sedang proses, bukan rusak. Selesai/gagal: tombol nyala lagi.
+function setBusy(busy, label) {
+  const runBtn = document.getElementById("custom-run");
+  const uploadBtn = document.getElementById("custom-upload");
+  runBtn.disabled = busy;
+  uploadBtn.disabled = busy;
+  runBtn.textContent = busy && label === "run" ? "Menghitung…" : "Hitung forecast 3 bulan";
+  uploadBtn.textContent = busy && label === "upload" ? "Menghitung…" : "Upload & forecast 3 bulan";
+  if (busy) {
+    document.getElementById("custom-error").textContent = "";
+    document.getElementById("custom-result").innerHTML = "";
+    document.getElementById("custom-source").textContent = "Menghitung, tunggu sebentar…";
+  }
+}
+
 function showCustomResult(res, sourceText) {
   document.getElementById("custom-source").textContent = sourceText;
   document.getElementById("custom-result").innerHTML =
@@ -121,6 +137,7 @@ async function runCustom() {
     errEl.textContent = "Masukkan minimal 6 angka yang valid — pisahkan dengan koma, spasi, atau baris baru.";
     return;
   }
+  setBusy(true, "run");
   try {
     const res = await getJSON("/forecast", {
       method: "POST",
@@ -134,7 +151,10 @@ async function runCustom() {
     });
     showCustomResult(res, `Dari ${values.length} angka yang ditempel (model: ${res.model_used === "arima" ? "ARIMA" : "Holt-Winters"}).`);
   } catch (err) {
+    document.getElementById("custom-source").textContent = "";
     errEl.textContent = `Gagal menghitung: ${err.message}`;
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -154,6 +174,7 @@ async function runUpload() {
   form.append("target", "customer_count");
   form.append("model", document.getElementById("custom-model").value);
   form.append("months", "3");
+  setBusy(true, "upload");
   try {
     const res = await fetch("/forecast/upload", { method: "POST", body: form }).then(async (r) => {
       if (!r.ok) {
@@ -164,7 +185,10 @@ async function runUpload() {
     });
     showCustomResult(res, `Dari file ${res.filename}, kolom "${res.column_used}" (${res.n_input_points} angka, model: ${res.model_used === "arima" ? "ARIMA" : "Holt-Winters"}).`);
   } catch (err) {
+    document.getElementById("custom-source").textContent = "";
     errEl.textContent = `Gagal menghitung: ${err.message}`;
+  } finally {
+    setBusy(false);
   }
 }
 

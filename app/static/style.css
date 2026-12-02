@@ -44,6 +44,7 @@ button, select {
 }
 button.active { background: #0e7a4d; border-color: #0e7a4d; color: #fff; }
 button.primary { background: #0e7a4d; border-color: #0e7a4d; color: #fff; }
+button:disabled { opacity: 0.55; cursor: wait; }
 select { background: #f9fafb; }
 
 /* Grafik + tabel */
