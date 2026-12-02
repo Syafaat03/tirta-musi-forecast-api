@@ -257,8 +257,14 @@ document.getElementById("brand-home").addEventListener("click", (e) => {
   e.preventDefault();
   showLanding();
 });
+document.getElementById("nav-home").addEventListener("click", (e) => {
+  e.preventDefault();
+  showLanding();
+});
+document.getElementById("back-home").addEventListener("click", () => showLanding());
 document.querySelectorAll(".topnav a").forEach((a) =>
   a.addEventListener("click", (e) => {
+    if (a.id === "nav-home") return; // sudah ditangani di atas (kembali ke Beranda)
     e.preventDefault();
     showDashboard(a.getAttribute("href").slice(1));
   })

@@ -12,6 +12,7 @@
   <div class="topbar-inner">
     <a class="brand" href="#" id="brand-home"><span class="brand-logo">TF</span><span class="brand-text"><b>TirtaForecast</b><small>Perumda Tirta Musi</small></span></a>
     <nav class="topnav">
+      <a href="#" id="nav-home">Beranda</a>
       <a href="#ringkasan">Ringkasan</a>
       <a href="#grafik">Grafik</a>
       <a href="#evaluasi">Evaluasi</a>
@@ -50,10 +51,27 @@
       <h1>Forecast Pelanggan</h1>
       <p class="byline">Syafaat Muhammad Bahril Huda &middot; Sistem Komputer, Universitas Sriwijaya &middot; Des 2024 – Jan 2025</p>
     </div>
-    <span class="page-meta">12 bulan data &middot; Unit Rambutan</span>
+    <div class="page-head-side">
+      <span class="page-meta">12 bulan data &middot; Unit Rambutan</span>
+      <button class="sec" id="back-home">&larr; Beranda</button>
+    </div>
   </div>
 
-  <section class="summary" id="ringkasan">
+  <section class="card" id="ringkasan">
+    <h2>Ringkasan</h2>
+    <p class="abstrak">Kerja Praktik ini menganalisis dan meramalkan perkembangan pelanggan
+      Perumda Tirta Musi Unit Pelayanan Rambutan berdasarkan data bulanan Januari–Desember
+      2024. Dua model deret waktu dibandingkan — ARIMA(1,1,1) dan Holt-Winters — dengan
+      data Januari–Oktober 2024 sebagai data latih dan November–Desember 2024 sebagai data
+      uji. Hasilnya, ARIMA paling akurat untuk jumlah pelanggan (MAE 5,59) dan pemasangan
+      kembali (MAE 1,71), sementara Holt-Winters paling akurat untuk sambungan baru
+      (MAE 8,91). Model terbaik kemudian dipakai untuk meramal 12 bulan ke depan: jumlah
+      pelanggan diprediksi naik dari 31.862 pada Januari 2025 menjadi 31.982 pada Desember
+      2025. Dashboard ini menyajikan hasil tersebut secara interaktif, termasuk uji coba
+      dengan data sendiri.</p>
+  </section>
+
+  <section class="summary">
     <div class="item"><div class="label">Jumlah Pelanggan</div><div class="value" id="sum-customer_count">…</div><div class="next" id="next-customer_count"></div><div class="date">Des 2024</div></div>
     <div class="item"><div class="label">Pemasangan Kembali</div><div class="value" id="sum-reconnect">…</div><div class="next" id="next-reconnect"></div><div class="date">Des 2024</div></div>
     <div class="item"><div class="label">Sambungan Baru</div><div class="value" id="sum-new_connections">…</div><div class="next" id="next-new_connections"></div><div class="date">Des 2024</div></div>

@@ -41,6 +41,7 @@ main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:fl
 button.big{padding:14px 24px;font-size:16px}
 .landing-meta{margin-top:18px !important;font-size:12.5px !important;color:#cbd5e1 !important}
 #dashboard[hidden]{display:none}
+.landing[hidden]{display:none}
 
 /* Judul halaman */
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}
@@ -49,6 +50,9 @@ button.big{padding:14px 24px;font-size:16px}
 .page-head p{margin:0;color:var(--mut2);max-width:720px;font-size:15px}
 .page-head .byline{margin-top:10px;font-size:13px;color:var(--mut)}
 .page-meta{flex:0 0 auto;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.page-head-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.page-head-side button{padding:8px 14px;font-size:13px}
+.abstrak{margin:0;color:var(--mut2);text-align:justify;line-height:1.7}
 
 /* Kartu */
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow)}
