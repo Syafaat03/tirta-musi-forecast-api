@@ -9,7 +9,12 @@
   --r:12px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(ellipse 90% 55% at 50% 0%,#d7e9f7 0%,rgba(215,233,247,0) 70%);background-attachment:fixed;color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+/* Watermark logo ala-ala (tetes air + TF) di background dashboard — sangat
+   tipis supaya tidak mengganggu bacaan, seperti glow di web Surat Ukur. */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6C50 6 18 46 18 66a32 32 0 0 0 64 0C82 46 50 6 50 6Z' fill='none' stroke='rgba(3,105,161,0.12)' stroke-width='3'/%3E%3Ctext x='50' y='74' font-size='26' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' fill='rgba(3,105,161,0.12)'%3ETF%3C/text%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5% center;background-size:420px auto}
+.topbar{position:relative;z-index:1}
+main{position:relative;z-index:1}
 main{max-width:1080px;width:100%;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;flex:1}
 
 /* Topbar */
@@ -117,6 +122,7 @@ footer ol{margin:6px 0;padding-left:20px}
 .status-sesi{font-size:12.5px;color:var(--mut);border-top:1px solid var(--bd);padding-top:10px;margin-top:4px}
 
 @media (max-width:640px){
+  body::before{background-size:240px auto;background-position:center 30%}
   .summary{grid-template-columns:1fr}
   .chart-wrap{height:260px}
   .page-head{flex-direction:column;align-items:flex-start}
