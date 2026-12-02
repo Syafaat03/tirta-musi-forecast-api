@@ -72,7 +72,7 @@ async function loadChart() {
     const data = {
       labels,
       datasets: [
-        { label: "Aktual", data: [...histValues, ...new Array(fc.forecast.length).fill(null)], borderColor: "#0e7a4d", backgroundColor: "#0e7a4d", tension: 0.2, pointRadius: 3 },
+        { label: "Aktual", data: [...histValues, ...new Array(fc.forecast.length).fill(null)], borderColor: "#0369a1", backgroundColor: "#0369a1", tension: 0.2, pointRadius: 3 },
         { label: "Forecast", data: fcValues, borderColor: "#d97706", backgroundColor: "#d97706", borderDash: [6, 4], tension: 0.2, pointRadius: 3 },
       ],
     };
@@ -215,6 +215,14 @@ document.getElementById("custom-run").addEventListener("click", runCustom);
 document.getElementById("custom-upload").addEventListener("click", runUpload);
 document.getElementById("custom-example").addEventListener("click", () => {
   document.getElementById("custom-values").value = [31713, 31722, 31766, 31763, 31771, 31780, 31754, 31789, 31804, 31824, 31838, 31851].join("\n");
+});
+
+// Sidebar: tandai menu yang diklik sebagai aktif.
+document.querySelectorAll(".side-item").forEach((item) => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".side-item").forEach((i) => i.classList.remove("active"));
+    item.classList.add("active");
+  });
 });
 
 loadSummary();
