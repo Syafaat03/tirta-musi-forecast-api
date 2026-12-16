@@ -1,3 +1,5 @@
+![TirtaForecast homescreen](docs/tirta-home.png)
+
 # Tirta Musi Forecast API
 
 FastAPI service for Syafaat's Kerja Praktik forecasting work at
