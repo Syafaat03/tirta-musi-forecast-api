@@ -1,0 +1,18 @@
+# CodeRabbit configuration. Reviews use the chill profile with stack-specific path instructions.
+language: en-US
+tone_instructions: "Be concise and direct. Explain the root cause and the smallest fix. Skip praise and generic style nitpicks."
+reviews:
+  profile: chill
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+  path_instructions:
+    - path: "**/*.py"
+      instructions: "Check correctness, edge cases, error handling, and security. For FastAPI code, check request validation, status codes, and async mistakes. Do not suggest adding dependencies without a concrete need."
+    - path: "**/*.{ts,tsx,js,jsx}"
+      instructions: "Check correctness, accessibility, mobile layout, and performance. Flag dead controls, broken states (empty, loading, error), and layout shift. Avoid generic AI-looking UI suggestions."
+    - path: "**/*.sql"
+      instructions: "Check join correctness, aggregation grain, NULL handling, and whether results could double-count. Flag queries that would fail on empty or zero-target data."
